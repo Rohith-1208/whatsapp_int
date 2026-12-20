@@ -1,0 +1,22 @@
+# Enable URL rewriting for Hostinger Apache / LiteSpeed
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+
+    # Pass Authorization header to PHP if needed
+    RewriteCond %{HTTP:Authorization} ^(.*)
+    RewriteRule .* - [e=HTTP_AUTHORIZATION:%1]
+
+    # Route all non-file requests through index.php
+    RewriteCond %{REQUEST_FILENAME} !-f
+    RewriteCond %{REQUEST_FILENAME} !-d
+    RewriteRule ^ index.php [QSA,L]
+</IfModule>
+
+# Block direct HTTP access to sensitive files and directories
+<FilesMatch "^\.env|\.gitignore|README\.md$">
+    Require all denied
+</FilesMatch>
+
+<IfModule mod_rewrite.c>
+    RewriteRule ^(config|controllers|services|logs)/ - [F,L]
+</IfModule>
